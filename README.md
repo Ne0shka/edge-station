@@ -91,6 +91,7 @@ upstream ──► master ──► beta ──► stable
 
 - Код, унаследованный от Space Station 14, распространяется по **MIT** (`LICENSE.TXT`, © Space Wizards Federation).
 - Оригинальный код и YAML-контент Edge Station распространяются по **AGPL-3.0-only** (`LICENSE-AGPLv3.txt`).
+- Русская локализация из Space Syndicate и минимальные патчи для её работы распространяются по **MIT**; авторы и источник указаны в [ATTRIBUTION.md](Resources/Locale/ru-RU/ATTRIBUTION.md).
 - Ассеты (графика, звук, карты) лицензируются отдельно в соответствии с метаданными.
 - Движок Robust Toolbox распространяется по собственным лицензиям; см. `RobustToolbox/legal.md`.
-- Подробное разграничение лицензий, включая импортированную русскую локализацию (MIT), — в [LICENSING.md](LICENSING.md).
+- Подробное разграничение лицензий — в [LICENSING.md](LICENSING.md).
