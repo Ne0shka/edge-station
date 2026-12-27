@@ -86,6 +86,7 @@ upstream ──► master ──► beta ──► stable
 - [Conventions](https://docs.spacestation14.com/en/general-development/codebase-info/conventions.html)
 - [Forking Tips](https://docs.spacestation14.com/en/general-development/tips/forking.html)
 - [SS14 Release Model](https://docs.spacestation14.com/en/general-development/codebase-info/releases.html)
+- [Кодекс поведения Edge Station](CODE_OF_CONDUCT.md)
 
 ## Лицензия
 

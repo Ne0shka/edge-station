@@ -1,11 +1,93 @@
-# Space Station 14 Contributing Guidelines
+# Как внести вклад в Edge Station
 
-Thanks for contributing to Space Station 14.
-When contributing, be sure to follow our [codebase conventions](https://docs.spacestation14.com/en/general-development/codebase-info/codebase-organization.html) and [PR guidelines](https://docs.spacestation14.com/en/general-development/codebase-info/pull-request-guidelines.html).
+Спасибо за интерес к Edge Station. Ниже — правила для PR, веток и проверок. Общие соглашения SS14 и полезные руководства:
 
-Following these guidelines helps us increase review turnaround time, so be sure to review the linked documents in full.
+- [Git for the SS14 Developer](https://docs.spacestation14.com/en/general-development/setup/git-for-the-ss14-developer.html)
+- [Pull Request Guidelines](https://docs.spacestation14.com/en/general-development/codebase-info/pull-request-guidelines.html)
+- [Codebase Organization](https://docs.spacestation14.com/en/general-development/codebase-info/codebase-organization.html)
+- [Conventions](https://docs.spacestation14.com/en/general-development/codebase-info/conventions.html)
 
-The last major guidelines update was on **December 6th, 2025**.
+Перед началом крупной работы обсудите её в [Discord The Edge](https://discord.gg/WDXx8vf2ua): так проще договориться о дизайне и не переделывать PR.
 
-### Why is this here?
-We put this here so that GitHub will notify you when submitting a pull request that the PR guidelines have changed, if you haven't read the latest version.
+## Ветки
+
+- `upstream` — зеркало ветки `master` апстрима Space Station 14. Собственные изменения в неё не коммитятся; синхронизацией занимаются мейнтейнеры.
+- `master` — основная ветка разработки. Обычные PR открываются сюда.
+- `edge/*` — крупные обновления и долгие работы. Ответвляются от `master`, периодически вливают `master` в себя и возвращаются в `master` через PR.
+- `beta` — тестовая игровая ветка для проверки на тестовом сервере.
+- `stable` — основная игровая ветка для сервера.
+
+Правила веток:
+
+- Не открывайте обычные PR в `beta` и `stable`: они обновляются мейнтейнерами через merge из `master`/`beta`.
+- Не открывайте PR из ветки `master` своего форка — создайте отдельную ветку.
+- Цель обычного PR — `master`. Исключение — срочные исправления (hotfix): ветка создаётся от `stable`, PR открывается в `stable`, после чего мейнтейнеры переносят исправление обратно в `master` и `beta`.
+- `beta` и `stable` не должны содержать независимых функций: иначе они разойдутся с `master` и усложнят переносы.
+- В `edge/*` периодически вливайте `master`, чтобы не отставать. Не используйте rebase для опубликованных общих веток.
+
+## Pull request
+
+- Делайте PR небольшими и логически цельными. Отдельно: новые функции, исправления, рефакторинги, изменения карт.
+- Не смешивайте несвязанные изменения в одном PR.
+- В описании укажите: что меняется, зачем, как проверялось. Для визуальных и геймплейных изменений приложите скриншот или видео.
+- Если изменение ломает совместимость (публичный API, имена YAML-полей, ID прототипов, namespace), явно перечислите это.
+- После ревью не делайте force-push без просьбы ревьюера: это скрывает уже просмотренные изменения.
+- Перед отправкой просмотрите diff: в нём не должно быть случайных файлов, лишних пробелов и изменений line endings.
+- Сейчас GitHub Actions, PR- и Issue-шаблоны в репозитории отключены. Проверки запускаются локально; в описании PR всё равно нужен план тестирования.
+
+## Проверка изменений
+
+Минимум перед PR:
+
+```bash
+dotnet build
+dotnet test Content.Tests/Content.Tests.csproj
+dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj
+```
+
+Для контента (прототипов) также запускайте YAML Linter:
+
+```bash
+dotnet run --project Content.YAMLLinter/Content.YAMLLinter.csproj
+```
+
+Дополнительно:
+
+- проверьте изменения в игре: запустите сервер и клиент, воспроизведите сценарий;
+- для новых или изменённых прототипов проверьте загрузку, спавн и внешний вид;
+- для визуальных изменений приложите медиа;
+- не оставляйте в PR сломанные или закомментированные эксперименты;
+- для незавершенных PR оставляйте префикс `[DRAFT]` в названии.
+
+Запуск через Nix описан в [README.md](README.md). В репозитории используется `direnv`/devShell; после `direnv allow` или `nix develop` доступны `dotnet` и Python.
+
+## Код и структура
+
+- Следуйте [Conventions](https://docs.spacestation14.com/en/general-development/codebase-info/conventions.html) и [Codebase Organization](https://docs.spacestation14.com/en/general-development/codebase-info/codebase-organization.html).
+- Свой код и контент по возможности размещайте в отдельных каталогах: `Content.*/_Edge`, `Resources/Prototypes/_Edge`.
+- Для новых компонентов, прототипов, CVar и миграций используйте префикс `Edge`/`edge`.
+- Не редактируйте upstream-файлы без необходимости. Если правка нужна, оставляйте комментарий с причиной и маркерами: в C# — `// EDGE START` / `// EDGE END`, в YAML — `# EDGE START` / `# EDGE END`.
+- Не копируйте большие фрагменты кода из других мест без причины; выносите общее в функции и системы.
+- Не коммитьте изменения submodule `RobustToolbox` в обычный PR. Обновление движка — отдельная задача; при необходимости изменений движка сначала обсудите это с мейнтейнерами.
+- Изменения БД делайте отдельными таблицами/миграциями, не меняя upstream-таблицы; проверяйте sqlite и postgres.
+
+## Локализация
+
+- Русские тексты находятся в `Resources/Locale/ru-RU`; английская локализация тянется с апстрима.
+- Не редактируйте `Resources/Locale/en-US` для русских строк. Для новых строк добавляйте перевод в `ru-RU`; если нужна новая английская строка, согласуйте это отдельно.
+- Сохраняйте copyright-уведомления и атрибуцию: см. [LICENSING.md](LICENSING.md) и [ATTRIBUTION.md](Resources/Locale/ru-RU/ATTRIBUTION.md).
+- Если используете машинный перевод или ИИ-ассистента, проверяйте результат в игре и не удаляйте сведения об авторах исходного перевода.
+- Не переводите технические идентификаторы, ключи Fluent, имена прототипов и команды.
+
+## Лицензия и авторство
+
+- Код и контент апстрима — MIT; оригинальные материалы Edge Station — AGPL-3.0-only; импортированная русская локализация и связанные с ней патчи — MIT.
+- Отправляя PR, вы соглашаетесь, что ваш вклад распространяется на тех же условиях, что и изменяемые файлы. Авторы сохраняют copyright на свои работы.
+- Чужие материалы (код, ассеты, переводы) можно добавлять только при совместимой лицензии и с указанием источника и авторства. Не удаляйте существующие лицензионные уведомления.
+- Подробности — в [LICENSING.md](LICENSING.md). Отдельного CLA сейчас нет.
+
+## Общение
+
+Уважайте участников и соблюдайте [Кодекс поведения](CODE_OF_CONDUCT.md). Вопросы можно задать в [Discord The Edge](https://discord.gg/WDXx8vf2ua).
+
+_Обновлено: 27.12.2026._
