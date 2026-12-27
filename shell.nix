@@ -62,5 +62,8 @@ pkgs.mkShell {
     export ROBUST_SOUNDFONT_OVERRIDE=${pkgs.soundfont-fluid}/share/soundfonts/FluidR3_GM2-2.sf2
     export XDG_DATA_DIRS=$GSETTINGS_SCHEMAS_PATH
     export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath dependencies}
+    # On NixOS, libglvnd does not know about the devShell's Mesa EGL vendor by default.
+    # Without this Wayland clients fail with "Could not get EGL display" while X11 happens to work.
+    export __EGL_VENDOR_LIBRARY_DIRS=${pkgs.mesa}/share/glvnd/egl_vendor.d
   '';
 }
